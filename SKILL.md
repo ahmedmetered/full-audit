@@ -1,18 +1,18 @@
 ---
 name: full-audit
-description: Run a full audit pipeline on a project - security, code, design/UI/UX, SEO and a final browser check - and return one ranked, de-duplicated list of findings. Use when the user says "full audit", "run the audit pipeline", "audit everything", or /full-audit. For a single stage only, use that stage's own skill.
+description: Run a full audit pipeline on a project - security, code, design/UI/UX, SEO, AEO (AI search) and a final browser check - and return one ranked, de-duplicated list of findings. Use when the user says "full audit", "run the audit pipeline", "audit everything", or /full-audit. For a single stage only, use that stage's own skill.
 argument-hint: "[project path or folder] [live URL]"
 ---
 
 # Full audit
 
-Eleven skills, one report. Audit first and change nothing until the user picks what to fix.
+Twelve skills, one report. Audit first and change nothing until the user picks what to fix.
 
 ## 1. Set the scope
 
 - Target: the path the user names, else the current project. Never audit a different project by guessing.
 - Record the commit, whether there are uncommitted changes, the stack, and how the app is started.
-- Live URL: use one the user gave or one the project itself states as its own. No URL: skip the headers check and say so.
+- Live URL: use one the user gave or one the project itself states as its own. No URL: skip the headers check and the is-agentic.com scan, and say so.
 - Decide which stages apply (table below). A stage that does not apply is reported as skipped with the reason, never dropped silently.
 
 ## 2. Run the audit stages
@@ -31,8 +31,10 @@ Load each skill and follow it in its report-only form. The README lists where to
 | Design | `ui-ux-pro-max` | Its UX and stack guidelines and pre-delivery checks. Do not generate or save a new design system | Has a UI |
 | Design | `web-design-guidelines` | The UI source files | Has a UI |
 | Search | `seo-audit` | Technical and on-page | Public pages meant to be found |
+| Search | `aeo-check` | Its local check on the running app, then its is-agentic.com scan of the live site. That scan publishes a public report: for a preview or a site not launched yet, ask first | Public pages meant to be found |
 
 - Order of importance: security, code, design, search. Read-only checks that do not depend on each other can run at the same time.
+- `seo-audit` and `aeo-check` overlap (structured data, sitemap, titles): crawl once where possible and report each problem once.
 - If a skill or its tool is missing (gitleaks may not be installed), say so and ask before installing. Do not count a manual substitute as the real scan.
 - Never print a secret's value. Give the file, line, commit and type, and tell the user to rotate it.
 
